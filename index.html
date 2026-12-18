@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AttendIQ - Attendance Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0d14;
+      --card: rgba(18,24,38,.78);
+      --input: rgba(10,14,24,.75);
+      --border: rgba(255,255,255,.08);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --cyan: #22d3ee;
+      --rose: #f43f5e;
+      --amber: #f59e0b;
+      --indigo: #6366f1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      padding: 28px 18px 48px;
+      font-family: "Inter", sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at 12% 10%, rgba(99,102,241,.16), transparent 36%), radial-gradient(circle at 88% 18%, rgba(34,211,238,.12), transparent 34%), var(--bg);
+    }
+    .container { max-width: 1080px; margin: auto; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(135deg,var(--indigo),var(--cyan)); font-size: 1.2rem; font-weight: 800; box-shadow: 0 8px 24px rgba(99,102,241,.35); }
+    .brand h1 { font-size: 1.45rem; }
+    .brand p { color: var(--muted); font-size: .84rem; }
+    .actions { display: flex; gap: 10px; }
+    button { font: inherit; cursor: pointer; }
+    .btn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 9px 15px; border-radius: 10px; font-size: .84rem; font-weight: 600; }
+    .btn:hover { border-color: rgba(255,255,255,.22); transform: translateY(-1px); }
+    .btn-primary { border: 0; background: linear-gradient(135deg,var(--indigo),#4f46e5); box-shadow: 0 6px 20px rgba(99,102,241,.3); }
+    .grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 22px; align-items: start; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 24px; backdrop-filter: blur(14px); box-shadow: 0 20px 50px -15px rgba(0,0,0,.65); }
+    .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+    .subtitle { color: var(--muted); font-size: .82rem; margin-bottom: 20px; }
+    .input-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 18px; }
+    @media (max-width:520px) { .input-row { grid-template-columns: 1fr; } header { align-items: flex-start; } }
+    label { display: block; color: var(--muted); font-size: .76rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+    input[type="number"] { width: 100%; border: 1px solid var(--border); border-radius: 12px; background: var(--input); color: var(--text); padding: 11px 13px; font: 700 1rem "JetBrains Mono", monospace; outline: none; }
+    input[type="number"]:focus { border-color: rgba(99,102,241,.55); box-shadow: 0 0 0 3px rgba(99,102,241,.16); }
+    .divider { height: 1px; background: var(--border); margin: 22px 0; }
+    .slider-block { margin-bottom: 20px; }
+    .slider-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .slider-label { display: flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 600; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; }
+    .green-dot { background: var(--green); } .rose-dot { background: var(--rose); } .cyan-dot { background: var(--cyan); }
+    .badge { font: 700 .88rem "JetBrains Mono", monospace; padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; background: rgba(255,255,255,.06); }
+    input[type="range"] { appearance: none; width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,.09); outline: none; cursor: pointer; }
+    input[type="range"]::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: 50%; border: 3px solid #0a0d14; }
+    #futureAttend::-webkit-slider-thumb { background: var(--green); } #futureMiss::-webkit-slider-thumb { background: var(--rose); } #targetPct::-webkit-slider-thumb { background: var(--cyan); }
+    .pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .pill { border: 1px solid var(--border); border-radius: 8px; background: rgba(255,255,255,.04); color: var(--muted); padding: 4px 10px; font-size: .74rem; font-weight: 600; }
+    .hero { text-align: center; padding: 22px 16px; margin-bottom: 18px; border: 1px solid var(--border); border-radius: 16px; background: rgba(255,255,255,.025); }
+    .hero-label { color: var(--muted); font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+    .hero-percent { font: 800 3.6rem "JetBrains Mono", monospace; line-height: 1.1; margin: 6px 0; }
+    .safe { color: var(--green); } .warn { color: var(--amber); } .danger { color: var(--rose); }
+    .delta { display: inline-block; border-radius: 999px; background: rgba(255,255,255,.06); padding: 4px 12px; font: 700 .82rem "JetBrains Mono", monospace; }
+    .bar-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: .78rem; margin: 18px 0 8px; }
+    .track { position: relative; height: 16px; border-radius: 999px; background: rgba(255,255,255,.07); }
+    .segments { display: flex; height: 100%; overflow: hidden; border-radius: 999px; }
+    .segment { height: 100%; transition: width .25s ease; }
+    .present { background: var(--indigo); } .exempt { background: var(--cyan); } .future { background: var(--green); }
+    .marker { position: absolute; top: -6px; bottom: -6px; width: 2.5px; background: #fff; transition: left .25s ease; }
+    .marker::after { content: attr(data-label); position: absolute; left: 50%; top: -20px; transform: translateX(-50%); color: var(--cyan); font: 700 .68rem "JetBrains Mono", monospace; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: .74rem; margin-top: 10px; }
+    .legend span { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; }
+    .stats { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; margin: 18px 0; }
+    .stat { border: 1px solid var(--border); border-radius: 14px; background: rgba(255,255,255,.03); padding: 13px 14px; }
+    .stat label { text-transform: none; letter-spacing: 0; margin-bottom: 3px; }
+    .stat-value { font: 700 1.15rem "JetBrains Mono", monospace; }
+    .advice { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--border); border-radius: 14px; padding: 15px 16px; font-size: .88rem; }
+    .advice.safe-advice { background: rgba(16,185,129,.09); border-color: rgba(16,185,129,.3); }
+    .advice.danger-advice { background: rgba(244,63,94,.09); border-color: rgba(244,63,94,.3); }
+    footer { margin-top: 28px; text-align: center; color: #64748b; font-size: .78rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">A</div>
+        <div><h1>AttendIQ</h1><p>Attendance Predictor &amp; Exemption-Aware What-If Simulator</p></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="reset" type="button">Reset My Stats</button>
+        <button class="btn btn-primary" id="clear" type="button">Clear Simulation</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <div class="card-title">Current Attendance Baseline</div>
+        <p class="subtitle">Exempted lectures are added to your final numerator.</p>
+        <div class="input-row">
+          <div><label for="present">Present</label><input id="present" type="number" min="0" value="403"></div>
+          <div><label for="total">Total Lectures</label><input id="total" type="number" min="1" value="534"></div>
+          <div><label for="exempt">Exemptions (+)</label><input id="exempt" type="number" min="0" value="8"></div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-title" style="margin-bottom:16px">Simulate Upcoming Classes</div>
+
+        <div class="slider-block">
+          <div class="slider-header"><span class="slider-label"><span class="dot green-dot"></span>Classes I Will Attend</span><span class="badge" id="attendBadge">+0</span></div>
+          <input id="attend" type="range" min="0" max="100" value="0">
+          <div class="pills">
+            <button class="pill add" data-target="attend" data-add="1">+1</button><button class="pill add" data-target="attend" data-add="5">+5</button><button class="pill add" data-target="attend" data-add="10">+10</button><button class="pill add" data-target="attend" data-add="20">+20</button><button class="pill set" data-target="attend" data-set="0">Reset</button>
+          </div>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-header"><span class="slider-label"><span class="dot rose-dot"></span>Classes I Will Miss (Bunk)</span><span class="badge" id="missBadge">+0</span></div>
+          <input id="miss" type="range" min="0" max="60" value="0">
+          <div class="pills">
+            <button class="pill add" data-target="miss" data-add="1">+1</button><button class="pill add" data-target="miss" data-add="3">+3</button><button class="pill add" data-target="miss" data-add="5">+5</button><button class="pill add" data-target="miss" data-add="10">+10</button><button class="pill set" data-target="miss" data-set="0">Reset</button>
+          </div>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-header"><span class="slider-label"><span class="dot cyan-dot"></span>Target Requirement</span><span class="badge" id="targetBadge">75%</span></div>
+          <input id="target" type="range" min="50" max="95" value="75">
+          <div class="pills">
+            <button class="pill set" data-target="target" data-set="65">65%</button><button class="pill set" data-target="target" data-set="75">75%</button><button class="pill set" data-target="target" data-set="80">80%</button><button class="pill set" data-target="target" data-set="85">85%</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="hero">
+          <div class="hero-label">Projected Final Attendance</div>
+          <div class="hero-percent safe" id="finalPct">76.97%</div>
+          <div class="delta" id="delta">Baseline: 76.97%</div>
+        </div>
+        <div class="bar-meta"><span>Visual Breakdown</span><span id="ratio">411 / 534 effective lectures</span></div>
+        <div class="track">
+          <div class="segments"><div class="segment present" id="segPresent"></div><div class="segment exempt" id="segExempt"></div><div class="segment future" id="segFuture"></div></div>
+          <div class="marker" id="marker" data-label="75%"></div>
+        </div>
+        <div class="legend"><div><span class="present"></span>Current Present</div><div><span class="exempt"></span>Exemptions</div><div><span class="future"></span>Future Attended</div></div>
+        <div class="stats">
+          <div class="stat"><label>Raw Attendance</label><div class="stat-value" id="rawPct">75.47%</div></div>
+          <div class="stat"><label>Exemption Boost</label><div class="stat-value" id="boost">+1.50%</div></div>
+          <div class="stat"><label>Current Total Lectures</label><div class="stat-value" id="currentTotal">534</div></div>
+          <div class="stat"><label>Projected Total Lectures</label><div class="stat-value" id="projectedTotal">534</div></div>
+        </div>
+        <div class="advice safe-advice" id="advice"><div id="adviceIcon">✅</div><div id="adviceText">Calculating...</div></div>
+      </section>
+    </main>
+    <footer>AttendIQ &bull; Formula: Final % = (Present + Exemptions + Future Attended) / (Total + Future Attended + Future Missed) &times; 100</footer>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const inputs = ["present","total","exempt","attend","miss","target"].map($);
+    function value(el, fallback=0) { const n=parseFloat(el.value); return Number.isFinite(n)&&n>=0?n:fallback; }
+    function update() {
+      const present=value($("present")), total=Math.max(1,value($("total"),1)), exempt=value($("exempt"));
+      const attend=value($("attend")), miss=value($("miss")), target=value($("target"),75);
+      $("attendBadge").textContent=`+${attend}`; $("missBadge").textContent=`+${miss}`; $("targetBadge").textContent=`${target}%`;
+      const current=((present+exempt)/total)*100, projectedTotal=total+attend+miss;
+      const effective=present+exempt+attend, rawPresent=present+attend;
+      const projected=(effective/projectedTotal)*100, raw=(rawPresent/projectedTotal)*100, boost=projected-raw, delta=projected-current;
+      $("finalPct").textContent=`${projected.toFixed(2)}%`; $("rawPct").textContent=`${raw.toFixed(2)}%`; $("boost").textContent=`+${boost.toFixed(2)}%`;
+      $("currentTotal").textContent=total; $("projectedTotal").textContent=projectedTotal; $("ratio").textContent=`${effective} / ${projectedTotal} effective lectures`;
+      $("finalPct").className="hero-percent "+(projected>=target?"safe":projected>=target-5?"warn":"danger");
+      if (Math.abs(delta)<.005) { $("delta").textContent=`Baseline: ${current.toFixed(2)}%`; $("delta").style.color="#94a3b8"; }
+      else { $("delta").textContent=`${delta>0?"▲ +":"▼ "}${delta.toFixed(2)}% from ${current.toFixed(2)}%`; $("delta").style.color=delta>0?"#10b981":"#f43f5e"; }
+      const pPresent=Math.min(100,present/projectedTotal*100), pExempt=Math.min(100-pPresent,exempt/projectedTotal*100), pFuture=Math.min(100-pPresent-pExempt,attend/projectedTotal*100);
+      $("segPresent").style.width=`${pPresent}%`; $("segExempt").style.width=`${pExempt}%`; $("segFuture").style.width=`${pFuture}%`;
+      $("marker").style.left=`${Math.min(100,Math.max(0,target))}%`; $("marker").dataset.label=`${target}%`;
+      const t=target/100, advice=$("advice");
+      advice.className="advice "+(projected>=target?"safe-advice":"danger-advice");
+      if (projected>=target) {
+        const canSkip=Math.floor(effective/t-projectedTotal); $("adviceIcon").textContent="✅";
+        $("adviceText").innerHTML=canSkip>0?`<strong>You're on track!</strong> You can safely miss up to <strong>${canSkip} more ${canSkip===1?"class":"classes"}</strong> and stay at or above <strong>${target}%</strong>.`:`<strong>Right on the edge!</strong> Missing even <strong>1 more class</strong> will drop you below <strong>${target}%</strong>.`;
+      } else {
+        const need=Math.ceil((t*projectedTotal-effective)/(1-t)); $("adviceIcon").textContent="⚠️";
+        $("adviceText").innerHTML=`<strong>Below target by ${(target-projected).toFixed(2)}%.</strong> Attend the next <strong>${need} consecutive ${need===1?"class":"classes"}</strong> to reach <strong>${target}%</strong>.`;
+      }
+    }
+    inputs.forEach(el=>el.addEventListener("input",update));
+    document.querySelectorAll(".add").forEach(btn=>btn.addEventListener("click",()=>{ const el=$(btn.dataset.target); el.value=Math.min(+el.max,+el.value+(+btn.dataset.add)); update(); }));
+    document.querySelectorAll(".set").forEach(btn=>btn.addEventListener("click",()=>{ $(btn.dataset.target).value=btn.dataset.set; update(); }));
+    $("reset").addEventListener("click",()=>{ $("present").value=403; $("total").value=534; $("exempt").value=8; $("target").value=75; update(); });
+    $("clear").addEventListener("click",()=>{ $("attend").value=0; $("miss").value=0; update(); });
+    update();
+  </script>
+</body>
+</html>
